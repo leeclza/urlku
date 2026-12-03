@@ -12,6 +12,9 @@ const FALLBACK_MESSAGES: Record<string, string> = {
   INVALID_EXPIRATION: "Tanggal kedaluwarsa tidak valid.",
   LINK_NOT_FOUND: "Link tidak ditemukan.",
   FORBIDDEN: "Kamu tidak punya akses untuk link ini.",
+  INVALID_CREDENTIALS: "Username atau password salah.",
+  UNAUTHORIZED: "Silakan login dulu.",
+  ADMIN_DISABLED: "Login admin belum dikonfigurasi di server.",
   RATE_LIMITED: "Terlalu banyak permintaan. Coba lagi sebentar lagi, ya.",
   NETWORK_ERROR: "Tidak bisa terhubung ke server. Cek koneksi internet kamu.",
   INTERNAL_ERROR: "Terjadi kesalahan di server. Coba lagi nanti.",
@@ -78,6 +81,15 @@ export const api = {
       method: "DELETE",
       headers: { "X-Manage-Token": manageToken },
     }),
+
+  adminLogin: (username: string, password: string) =>
+    request<{ token: string; expires_in: number }>("/api/admin/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password }),
+    }),
+
+  adminMe: (token: string) =>
+    request<{ admin: boolean }>("/api/admin/me", { headers: { Authorization: `Bearer ${token}` } }),
 };
 
 export function qrCodeUrl(code: string, download = false): string {
