@@ -27,12 +27,14 @@ require "./services/rate_limiter"
 require "./services/link_service"
 require "./services/maintenance_service"
 require "./services/qr_code"
+require "./services/admin_auth"
 require "./middleware/security_headers"
 require "./middleware/cors"
 require "./middleware/rate_limit"
 require "./controllers/presenter"
 require "./controllers/links_controller"
 require "./controllers/redirect_controller"
+require "./controllers/admin_controller"
 
 module Urlku
   VERSION = "1.0.0"
@@ -45,6 +47,7 @@ module Urlku
     getter create_limiter : RateLimiter
     getter api_limiter : RateLimiter
     getter cleanup_job : CleanupJob
+    getter admin_auth : AdminAuth
 
     def initialize(@config : Config)
       @db = Database.connect(config.database_url)
@@ -54,6 +57,7 @@ module Urlku
       @link_service = LinkService.new(links, clicks, UrlValidator.new(config.base_host))
       @create_limiter = MemoryRateLimiter.new(config.rate_limit_create, config.rate_limit_window)
       @api_limiter = MemoryRateLimiter.new(config.rate_limit_api, config.rate_limit_window)
+      @admin_auth = AdminAuth.new(config.admin_username, config.admin_password, config.admin_session_secret)
       @cleanup_job = CleanupJob.new(
         MaintenanceService.new(@db), config.cleanup_interval,
         config.expired_retention_days, config.click_retention_days,
@@ -86,6 +90,7 @@ module Urlku
   private def self.draw_routes(c : Container) : Nil
     links = LinksController.new(c.link_service, c.config)
     redirects = RedirectController.new(c.link_service, c.config)
+    admin = AdminController.new(c.admin_auth)
     frontend_url = c.config.frontend_url
 
     get "/" do |env|
@@ -123,6 +128,14 @@ module Urlku
 
     delete "/api/links/:code" do |env|
       links.destroy(env)
+    end
+
+    post "/api/admin/login" do |env|
+      admin.login(env)
+    end
+
+    get "/api/admin/me" do |env|
+      admin.me(env)
     end
 
     get "/:code" do |env|

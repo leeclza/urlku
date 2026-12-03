@@ -10,7 +10,7 @@ module Urlku
     def call(context : HTTP::Server::Context)
       request = context.request
       limiter =
-        if request.method == "POST" && request.path.rstrip('/') == "/api/links"
+        if request.method == "POST" && request.path.rstrip('/').in?("/api/links", "/api/admin/login")
           @create_limiter
         elsif request.path.starts_with?("/api/")
           @api_limiter

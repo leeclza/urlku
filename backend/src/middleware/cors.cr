@@ -15,7 +15,7 @@ module Urlku
         headers["Access-Control-Allow-Origin"] = origin
         headers["Vary"] = "Origin"
         headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
-        headers["Access-Control-Allow-Headers"] = "Content-Type, X-Manage-Token"
+        headers["Access-Control-Allow-Headers"] = "Content-Type, X-Manage-Token, Authorization"
         headers["Access-Control-Expose-Headers"] = "Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining"
         headers["Access-Control-Max-Age"] = "600"
       end

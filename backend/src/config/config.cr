@@ -14,6 +14,9 @@ module Urlku
     getter cleanup_interval : Time::Span
     getter expired_retention_days : Int32
     getter click_retention_days : Int32
+    getter admin_username : String
+    getter admin_password : String
+    getter admin_session_secret : String
 
     def initialize(
       @database_url : String,
@@ -29,6 +32,9 @@ module Urlku
       @cleanup_interval : Time::Span = 60.minutes,
       @expired_retention_days : Int32 = 30,
       @click_retention_days : Int32 = 365,
+      @admin_username : String = "",
+      @admin_password : String = "",
+      @admin_session_secret : String = "",
     )
       @base_url = @base_url.rstrip('/')
       @frontend_url = @frontend_url.rstrip('/')
@@ -58,6 +64,9 @@ module Urlku
         cleanup_interval: Math.max(int_env("CLEANUP_INTERVAL_MINUTES", 60), 0).minutes,
         expired_retention_days: Math.max(int_env("EXPIRED_LINK_RETENTION_DAYS", 30), 0),
         click_retention_days: Math.max(int_env("CLICK_RETENTION_DAYS", 365), 0),
+        admin_username: ENV.fetch("ADMIN_USERNAME", ""),
+        admin_password: ENV.fetch("ADMIN_PASSWORD", ""),
+        admin_session_secret: ENV.fetch("ADMIN_SESSION_SECRET", ""),
       )
     end
 
