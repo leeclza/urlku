@@ -284,6 +284,9 @@ Repository menulis SQL dengan placeholder `?`, yang otomatis diubah menjadi `$1,
 | `CLEANUP_INTERVAL_MINUTES` | `60` | Seberapa sering auto-cleanup jalan, `0` untuk mematikan |
 | `EXPIRED_LINK_RETENTION_DAYS` | `30` | Link kedaluwarsa dihapus setelah sekian hari |
 | `CLICK_RETENTION_DAYS` | `365` | Data klik detail disimpan sekian hari, `0` = selamanya |
+| `ADMIN_USERNAME` | kosong | Username admin untuk login `/dashboard`. Kosong = login admin mati |
+| `ADMIN_PASSWORD` | kosong | Password admin. Hanya di `.env`, jangan di-commit |
+| `ADMIN_SESSION_SECRET` | acak per start | Kunci tanda tangan sesi (12 jam). Isi supaya sesi tetap valid setelah restart |
 | `KEMAL_ENV` | `production` | `development` untuk log error yang lebih detail |
 
 **Frontend** (`frontend/.env`, dibaca saat build)
@@ -396,6 +399,12 @@ Header wajib: `X-Manage-Token: <token>`. Response **204 No Content**, atau 403 `
 - `302` ke URL asli (klik dicatat, `Cache-Control: no-store`)
 - `404` halaman "Link tidak ditemukan."
 - `410` halaman "Link ini sudah kedaluwarsa."
+
+### `POST /api/admin/login`
+Body `{ "username": "…", "password": "…" }` → **200** `{ "token": "…", "expires_in": 43200 }`, atau 401 `INVALID_CREDENTIALS`, 503 `ADMIN_DISABLED`. Kena rate limit pembuatan link (20/menit).
+
+### `GET /api/admin/me`
+Header `Authorization: Bearer <token>` → **200** `{ "admin": true }` atau 401 `UNAUTHORIZED`.
 
 ### `GET /health`
 `{ "status": "ok", "version": "1.0.0" }`
